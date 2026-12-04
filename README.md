@@ -960,3 +960,101 @@ public:
         return ans;
     }
 };
+
+class Solution {
+public:
+    vector<int> sortItems(int n, int m, vector<int>& group,
+                         vector<vector<int>>& beforeItems) {
+
+        // Assign unique groups to ungrouped items
+        for (int i = 0; i < n; i++) {
+            if (group[i] == -1)
+                group[i] = m++;
+        }
+
+        vector<vector<int>> groupGraph(m);
+        vector<vector<int>> itemGraph(n);
+        vector<vector<int>> groupItems(m);
+
+        vector<int> groupIndegree(m, 0);
+        vector<int> itemIndegree(n, 0);
+
+        // Store items in their respective groups
+        for (int i = 0; i < n; i++) {
+            groupItems[group[i]].push_back(i);
+        }
+
+        // Build both graphs
+        for (int i = 0; i < n; i++) {
+            for (int prev : beforeItems[i]) {
+
+                if (group[prev] == group[i]) {
+                    itemGraph[prev].push_back(i);
+                    itemIndegree[i]++;
+                }
+                else {
+                    groupGraph[group[prev]].push_back(group[i]);
+                    groupIndegree[group[i]]++;
+                }
+            }
+        }
+
+        // Topological sort of groups
+        queue<int> q;
+
+        for (int i = 0; i < m; i++) {
+            if (groupIndegree[i] == 0)
+                q.push(i);
+        }
+
+        vector<int> groupOrder;
+
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+
+            groupOrder.push_back(u);
+
+            for (int v : groupGraph[u]) {
+                if (--groupIndegree[v] == 0)
+                    q.push(v);
+            }
+        }
+
+        if (groupOrder.size() != m)
+            return {};
+
+        vector<int> ans;
+
+        // Topological sort of items within each group
+        for (int g : groupOrder) {
+
+            queue<int> temp;
+
+            for (int item : groupItems[g]) {
+                if (itemIndegree[item] == 0)
+                    temp.push(item);
+            }
+
+            int count = 0;
+
+            while (!temp.empty()) {
+                int u = temp.front();
+                temp.pop();
+
+                ans.push_back(u);
+                count++;
+
+                for (int v : itemGraph[u]) {
+                    if (--itemIndegree[v] == 0)
+                        temp.push(v);
+                }
+            }
+
+            if (count != groupItems[g].size())
+                return {};
+        }
+
+        return ans;
+    }
+};
