@@ -1206,3 +1206,11 @@ public:
         return ans;
     }
 };
+day 106
+
+class Solution {
+public:
+    int bulbSwitch(int n) {
+        return sqrt(n);
+    }
+};
