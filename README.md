@@ -676,6 +676,26 @@ public:
             for (int start = 0; start < n; start += k) {
                 int end = start + k - 1;
 
+class Solution {
+public:
+    vector<int> toggleLightBulbs(vector<int>& bulbs) {
+        vector<int> freq(101, 0);
+        vector<int> ans;
+
+        for (int x : bulbs) {
+            freq[x] ^= 1;
+        }
+
+        for (int i = 1; i <= 100; i++) {
+            if (freq[i] == 1) {
+                ans.push_back(i);
+            }
+        }
+
+        return ans;
+    }
+};
+
                 int drops = prefDrop[end] - prefDrop[start];
 
                 if (nums[end] > nums[start]) {
